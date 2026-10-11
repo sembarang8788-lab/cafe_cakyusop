@@ -6,5 +6,6 @@ export default defineConfig({
   base: '/cafe_cakyusop/',
   server: {
     host: true,
+    allowedHosts: true,
   },
 })

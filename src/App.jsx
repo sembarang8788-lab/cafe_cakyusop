@@ -1,14 +1,23 @@
 import { useState, useEffect } from 'react';
+import LoginPage from './components/LoginPage';
 import Sidebar from './components/Sidebar';
 import PosView from './components/PosView';
 import InventoryView from './components/InventoryView';
 import ReportView from './components/ReportView';
 import AddMenuModal from './components/AddMenuModal';
 import EditMenuModal from './components/EditMenuModal';
+import UserProfileModal from './components/UserProfileModal';
 import { initialMenuItems, initialOrders } from './data';
 import { supabase } from './supabaseClient';
 
 function App() {
+    // Auth State
+    const [currentUser, setCurrentUser] = useState(() => {
+        const saved = localStorage.getItem('cak_yusop_user');
+        return saved ? JSON.parse(saved) : null;
+    });
+
+    const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
     const [activeView, setActiveView] = useState('pos');
     const [menuItems, setMenuItems] = useState([]);
     const [orders, setOrders] = useState([]);
@@ -17,9 +26,41 @@ function App() {
     const [editingItem, setEditingItem] = useState(null);
     const [loading, setLoading] = useState(true);
 
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+    // Login handler
+    const handleLogin = (user) => {
+        setCurrentUser(user);
+        localStorage.setItem('cak_yusop_user', JSON.stringify(user));
+        setActiveView('pos');
+    };
+
+    // Logout handler
+    const handleLogout = () => {
+        setCurrentUser(null);
+        localStorage.removeItem('cak_yusop_user');
+        setActiveView('pos');
+        setIsMobileMenuOpen(false);
+    };
+
+    // Profile update handler
+    const handleUserUpdated = (updatedUser) => {
+        setCurrentUser(updatedUser);
+        localStorage.setItem('cak_yusop_user', JSON.stringify(updatedUser));
+    };
+
     useEffect(() => {
-        fetchData();
-    }, []);
+        if (currentUser) {
+            fetchData();
+        }
+    }, [currentUser]);
+
+    // If user role tries to access report, redirect to pos
+    useEffect(() => {
+        if (currentUser && currentUser.role === 'user' && activeView === 'report') {
+            setActiveView('pos');
+        }
+    }, [activeView, currentUser]);
 
     const fetchData = async () => {
         setLoading(true);
@@ -76,18 +117,32 @@ function App() {
         }
     };
 
-    const handleDeleteMenu = async (id) => {
-        if (!window.confirm('Permanently delete this item?')) return;
+    const handleDeleteMenu = async (id, name = '', skipConfirm = false) => {
+        if (!skipConfirm) {
+            const confirmMsg = name ? `Hapus permanen menu "${name}"?` : 'Hapus permanen menu ini?';
+            if (!window.confirm(confirmMsg)) return;
+        }
         try {
             const { error } = await supabase
                 .from('products')
                 .delete()
                 .eq('id', id);
 
-            if (error) throw error;
+            if (error) {
+                // If it's a fallback mock item (not in Supabase)
+                if (String(id).startsWith('item-')) {
+                    setMenuItems(prev => prev.filter(item => item.id !== id));
+                    return;
+                }
+                throw error;
+            }
             setMenuItems(prev => prev.filter(item => item.id !== id));
         } catch (error) {
-            alert('Error deleting product: ' + error.message);
+            if (String(id).startsWith('item-')) {
+                setMenuItems(prev => prev.filter(item => item.id !== id));
+            } else {
+                alert('Gagal menghapus produk: ' + error.message);
+            }
         }
     };
 
@@ -135,25 +190,75 @@ function App() {
         }
     };
 
-    return (
-        <div className="flex h-screen overflow-hidden">
-            <Sidebar activeView={activeView} onNavigate={setActiveView} />
+    // Show login page if not authenticated
+    if (!currentUser) {
+        return <LoginPage onLogin={handleLogin} />;
+    }
 
-            <main className="flex-1 flex flex-col bg-[#F9FAFB] overflow-hidden relative">
-                {activeView === 'pos' && (
-                    <PosView menuItems={menuItems} onCheckout={handleCheckout} />
-                )}
-                {activeView === 'inventory' && (
-                    <InventoryView
-                        menuItems={menuItems}
-                        onDelete={handleDeleteMenu}
-                        onEdit={(item) => setEditingItem(item)}
-                        onOpenAddModal={() => setIsAddModalOpen(true)}
-                    />
-                )}
-                {activeView === 'report' && (
-                    <ReportView orders={orders} orderItems={orderItems} menuItems={menuItems} />
-                )}
+    return (
+        <div className="flex h-screen overflow-hidden bg-[#F9FAFB] relative text-gray-900">
+            {/* Mobile Overlay */}
+            {isMobileMenuOpen && (
+                <div
+                    className="fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-sm"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                />
+            )}
+
+            {/* Sidebar with mobile classes */}
+            <div className={`
+                fixed inset-y-0 left-0 z-50 transform lg:relative lg:translate-x-0 transition-transform duration-300 ease-in-out
+                ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}
+            `}>
+                <Sidebar
+                    activeView={activeView}
+                    onNavigate={(view) => {
+                        setActiveView(view);
+                        setIsMobileMenuOpen(false);
+                    }}
+                    userRole={currentUser.role}
+                    userLabel={currentUser.label}
+                    username={currentUser.username}
+                    onLogout={handleLogout}
+                    onOpenProfile={() => setIsProfileModalOpen(true)}
+                />
+            </div>
+
+            <main className="flex-1 flex flex-col overflow-hidden relative">
+                {/* Mobile Header */}
+                <header className="lg:hidden flex items-center justify-between px-6 py-4 bg-white border-b border-gray-100 shadow-sm shrink-0">
+                    <button
+                        onClick={() => setIsMobileMenuOpen(true)}
+                        className="p-2 -ml-2 hover:bg-gray-100 rounded-xl text-[#4A3728]"
+                    >
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    <h1 className="text-xl font-black text-[#4A3728] tracking-tight">Cak Yusop</h1>
+                    <div className="w-8"></div>
+                </header>
+
+                <div className="flex-1 overflow-hidden relative flex flex-col">
+                    {activeView === 'pos' && (
+                        <PosView 
+                            menuItems={menuItems} 
+                            onCheckout={handleCheckout} 
+                            onDeleteMenu={handleDeleteMenu} 
+                        />
+                    )}
+                    {activeView === 'inventory' && (
+                        <InventoryView
+                            menuItems={menuItems}
+                            onDelete={handleDeleteMenu}
+                            onEdit={(item) => setEditingItem(item)}
+                            onOpenAddModal={() => setIsAddModalOpen(true)}
+                        />
+                    )}
+                    {activeView === 'report' && currentUser.role === 'admin' && (
+                        <ReportView orders={orders} orderItems={orderItems} menuItems={menuItems} />
+                    )}
+                </div>
             </main>
 
             <AddMenuModal
@@ -167,6 +272,13 @@ function App() {
                 onClose={() => setEditingItem(null)}
                 onSave={handleEditMenu}
                 item={editingItem}
+            />
+
+            <UserProfileModal
+                isOpen={isProfileModalOpen}
+                onClose={() => setIsProfileModalOpen(false)}
+                currentUser={currentUser}
+                onUserUpdated={handleUserUpdated}
             />
         </div>
     );

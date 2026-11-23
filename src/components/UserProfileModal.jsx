@@ -36,7 +36,7 @@ function UserProfileModal({ isOpen, onClose, currentUser, onUserUpdated }) {
 
         setLoading(true);
 
-        const result = updateUserAccount(currentUser.username, {
+        const result = await updateUserAccount(currentUser.username, {
             newUsername: newUsername.trim(),
             currentPassword,
             newPassword: newPassword ? newPassword.trim() : null,

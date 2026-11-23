@@ -1,20 +1,14 @@
 import { useState } from 'react';
-import { authenticateUser, registerUser } from '../utils/authStorage';
+import { authenticateUser } from '../utils/authStorage';
+import bgLoginImg from '../assets/hero-login.jpeg';
+import baristaIllustration from '../assets/video_1.png';
 
 function LoginPage({ onLogin }) {
-    // Mode: 'login' | 'register'
-    const [mode, setMode] = useState('login');
-
-    // Form fields
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
-    const [role, setRole] = useState('user'); // 'user' (kasir) or 'admin'
     const [showPassword, setShowPassword] = useState(false);
 
-    // Status states
     const [error, setError] = useState('');
-    const [successMessage, setSuccessMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [shake, setShake] = useState(false);
 
@@ -23,18 +17,9 @@ function LoginPage({ onLogin }) {
         setTimeout(() => setShake(false), 500);
     };
 
-    const handleSwitchMode = (newMode) => {
-        setMode(newMode);
-        setError('');
-        setSuccessMessage('');
-        setPassword('');
-        setConfirmPassword('');
-    };
-
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
-        setSuccessMessage('');
 
         if (!username.trim() || !password.trim()) {
             setError('Username dan password wajib diisi');
@@ -42,295 +27,223 @@ function LoginPage({ onLogin }) {
             return;
         }
 
-        if (mode === 'register') {
-            if (password !== confirmPassword) {
-                setError('Konfirmasi password tidak cocok');
-                triggerShake();
-                return;
-            }
-            if (password.length < 4) {
-                setError('Password minimal 4 karakter');
-                triggerShake();
-                return;
-            }
-        }
-
         setIsLoading(true);
 
-        // Simulate brief delay for smooth UX transition
-        await new Promise((r) => setTimeout(r, 600));
-
-        if (mode === 'login') {
-            const result = authenticateUser(username, password);
+        try {
+            const result = await authenticateUser(username, password);
             if (result.success) {
                 onLogin(result.user);
             } else {
-                setError(result.message);
+                setError(result.message || 'Username atau password salah');
                 triggerShake();
-                setIsLoading(false);
             }
-        } else {
-            // Register mode
-            const result = registerUser({
-                username,
-                password,
-                role,
-            });
-
-            if (result.success) {
-                setSuccessMessage('Akun berhasil dibuat! Mengalihkan...');
-                setTimeout(() => {
-                    onLogin(result.user);
-                }, 800);
-            } else {
-                setError(result.message);
-                triggerShake();
-                setIsLoading(false);
-            }
+        } catch (err) {
+            setError('Gagal masuk: ' + err.message);
+            triggerShake();
+        } finally {
+            setIsLoading(false);
         }
     };
 
     return (
-        <div className="login-page">
-            {/* Animated Background */}
-            <div className="login-bg-pattern"></div>
+        <div className="min-h-screen relative flex items-center justify-center p-4 sm:p-6 lg:p-10 overflow-hidden font-sans">
+            {/* 1. BACKGROUND UTAMA: Gambar 1.jpeg (Atmospheric Coffee Art) */}
+            <div
+                className="fixed inset-0 bg-cover bg-center bg-no-repeat filter brightness-[0.70] contrast-[1.1] scale-105 transform transition-transform duration-1000"
+                style={{ backgroundImage: `url(${bgLoginImg})` }}
+            />
 
-            {/* Floating Elements */}
-            <div className="login-float login-float-1">☕</div>
-            <div className="login-float login-float-2">🫘</div>
-            <div className="login-float login-float-3">☕</div>
+            {/* Dark Vignette & Ambient Warmth Overlay */}
+            <div className="fixed inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/70 backdrop-blur-[2px] pointer-events-none" />
 
-            <div className={`login-card ${shake ? 'login-shake' : ''}`}>
-                {/* Logo */}
-                <div className="login-logo-wrapper">
-                    <div className="login-logo">
-                        <span>☕</span>
-                    </div>
-                    <div className="login-logo-ring"></div>
-                </div>
+            {/* Ambient Lighting Orbs */}
+            <div className="fixed top-[-10%] left-[-5%] w-[450px] h-[450px] bg-amber-600/20 rounded-full blur-[130px] pointer-events-none" />
+            <div className="fixed bottom-[-10%] right-[-5%] w-[450px] h-[450px] bg-[#4A3728]/40 rounded-full blur-[140px] pointer-events-none" />
 
-                <h1 className="login-title">Cak Yusop</h1>
-                <p className="login-subtitle">Premium Café Management System</p>
+            {/* 2. FOREGROUND CARD: Dual-Pane Showcase (Samping: video_1.png | Samping: Form Login) */}
+            <div className={`w-full max-w-4xl bg-white/95 backdrop-blur-2xl rounded-[36px] sm:rounded-[42px] shadow-2xl shadow-black/80 border border-white/40 overflow-hidden flex flex-col md:flex-row relative z-10 transition-all ${shake ? 'login-shake' : ''}`}>
 
-                {/* Tab Switcher: Masuk vs Daftar */}
-                <div className="auth-tab-container">
-                    <button
-                        type="button"
-                        onClick={() => handleSwitchMode('login')}
-                        className={`auth-tab-btn ${mode === 'login' ? 'active' : ''}`}
-                    >
-                        Masuk
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => handleSwitchMode('register')}
-                        className={`auth-tab-btn ${mode === 'register' ? 'active' : ''}`}
-                    >
-                        Daftar Akun
-                    </button>
-                </div>
+                {/* SISI SAMPING LOGIN: Gambar video_1.png (Barista Miniature Art) */}
+                <div className="md:w-5/12 lg:w-1/2 relative bg-[#2A180E] overflow-hidden flex flex-col justify-between p-6 sm:p-8 min-h-[280px] sm:min-h-[360px] md:min-h-[580px]">
+                    {/* Gambar Barista Miniatur */}
+                    <img
+                        src={baristaIllustration}
+                        alt="Cak Yusop Barista Craft"
+                        className="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.96] contrast-[1.03] hover:scale-105 transition-transform duration-700 ease-out"
+                    />
 
-                <form onSubmit={handleSubmit} className="login-form">
-                    {/* Username Field */}
-                    <div className="login-field">
-                        <label className="login-label">Username</label>
-                        <div className="login-input-wrap">
-                            <div className="login-input-icon">
-                                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                </svg>
-                            </div>
-                            <input
-                                id="auth-username"
-                                type="text"
-                                value={username}
-                                onChange={(e) => { setUsername(e.target.value); setError(''); }}
-                                placeholder="Masukkan username"
-                                className="login-input"
-                                autoComplete="username"
-                                autoFocus
-                            />
+                    {/* Gradient halus di atas gambar untuk estetika */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/40 pointer-events-none" />
+
+                    {/* Badge Branding Atas */}
+                    <div className="relative z-10 flex items-center justify-between">
+                        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white shadow-md">
+                            <span className="text-amber-400 text-sm">PT</span>
+                            <span className="text-xs font-black tracking-wider uppercase">Cak Yusop</span>
                         </div>
+                        <span className="text-[10px] font-bold text-amber-200/90 bg-black/40 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">
+                            Coffee Cak Yusop
+                        </span>
                     </div>
 
-                    {/* Role Selection (Hanya tampil saat Register) */}
-                    {mode === 'register' && (
-                        <div className="login-field animate-fadeIn">
-                            <label className="login-label">Pilih Peran / Role Akun</label>
-                            <div className="grid grid-cols-2 gap-2.5">
-                                <button
-                                    type="button"
-                                    onClick={() => setRole('user')}
-                                    className={`py-3 px-3 rounded-2xl border text-left transition-all cursor-pointer ${
-                                        role === 'user'
-                                            ? 'border-[#4A3728] bg-[#4A3728]/5 text-[#4A3728] font-bold shadow-sm'
-                                            : 'border-gray-200 bg-gray-50/70 text-gray-500 hover:bg-gray-100'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-1.5 mb-1">
-                                        <span className="text-base">💼</span>
-                                        <span className="text-xs font-bold">Kasir</span>
-                                    </div>
-                                    <p className="text-[10px] text-gray-400 font-medium leading-tight">POS & Inventory</p>
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={() => setRole('admin')}
-                                    className={`py-3 px-3 rounded-2xl border text-left transition-all cursor-pointer ${
-                                        role === 'admin'
-                                            ? 'border-amber-600 bg-amber-50 text-amber-900 font-bold shadow-sm'
-                                            : 'border-gray-200 bg-gray-50/70 text-gray-500 hover:bg-gray-100'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-1.5 mb-1">
-                                        <span className="text-base">👑</span>
-                                        <span className="text-xs font-bold">Admin</span>
-                                    </div>
-                                    <p className="text-[10px] text-gray-400 font-medium leading-tight">Akses Semua Fitur</p>
-                                </button>
+                    {/* Pesan Kopi Bawah */}
+                    <div className="relative z-10 space-y-3">
+                        <div className="p-4 rounded-2xl bg-black/55 backdrop-blur-md border border-white/15 shadow-xl">
+                            <p className="text-amber-100 text-xs sm:text-sm font-semibold italic leading-relaxed">
+                                "Setiap tetesnya menyimpan cerita ,dari biji kopi yang disangrai hingga rasa yang tertinggal di lidah."
+                            </p>
+                            <div className="mt-2.5 flex items-center gap-2">
+                                <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+                                <span className="text-[10px] text-gray-300 font-bold uppercase tracking-widest">
+                                    Premium
+                                </span>
                             </div>
                         </div>
-                    )}
 
-                    {/* Password Field */}
-                    <div className="login-field">
-                        <label className="login-label">Password</label>
-                        <div className="login-input-wrap">
-                            <div className="login-input-icon">
-                                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                </svg>
+                        {/* Fitur Highlights */}
+                        <div className="flex flex-wrap gap-1.5 text-[10px] font-bold text-white/90">
+                            <span className="px-2.5 py-1 rounded-lg bg-black/40 backdrop-blur-sm border border-white/10">
+                                Murah
+                            </span>
+                            <span className="px-2.5 py-1 rounded-lg bg-black/40 backdrop-blur-sm border border-white/10">
+                                Berkualitas
+                            </span>
+                            <span className="px-2.5 py-1 rounded-lg bg-black/40 backdrop-blur-sm border border-white/10">
+                                Berkelas
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* SISI FORM LOGIN */}
+                <div className="md:w-7/12 lg:w-1/2 flex flex-col justify-between p-6 sm:p-10 lg:p-12 relative bg-white">
+                    <div>
+                        {/* Header Form */}
+                        <div className="flex items-center gap-3.5 mb-6">
+                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#4A3728] to-[#2E1E14] text-white flex items-center justify-center text-2xl shadow-lg shadow-amber-950/25">
+                                ☕
                             </div>
-                            <input
-                                id="auth-password"
-                                type={showPassword ? 'text' : 'password'}
-                                value={password}
-                                onChange={(e) => { setPassword(e.target.value); setError(''); }}
-                                placeholder={mode === 'register' ? 'Minimal 4 karakter' : 'Masukkan password'}
-                                className="login-input"
-                                autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-                            />
+                            <div>
+                                <h2 className="text-2xl font-black text-gray-900 tracking-tight">Halaman Login</h2>
+                                <p className="text-xs text-gray-400 font-medium">Point of Sale & Café Management</p>
+                            </div>
+                        </div>
+
+                        {/* Akses Role Pill */}
+                        <div className="mb-6 p-3 rounded-2xl bg-amber-50/70 border border-amber-100 flex items-center justify-between">
+                            <span className="text-[11px] font-bold text-amber-900">Hak Akses:</span>
+                            <div className="flex gap-1.5">
+                                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-purple-100 text-purple-700">Owner</span>
+                                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">Admin</span>
+                                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-blue-100 text-blue-700">Kasir</span>
+                            </div>
+                        </div>
+
+                        {/* Form Login */}
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            {/* Username Field */}
+                            <div>
+                                <label className="block text-[11px] font-black text-gray-500 uppercase tracking-wider mb-1.5 ml-1">
+                                    Username
+                                </label>
+                                <div className="relative flex items-center">
+                                    <div className="absolute left-4 text-gray-400">
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                        </svg>
+                                    </div>
+                                    <input
+                                        id="auth-username"
+                                        type="text"
+                                        value={username}
+                                        onChange={(e) => { setUsername(e.target.value); setError(''); }}
+                                        placeholder="Masukkan username"
+                                        className="w-full pl-12 pr-4 py-3.5 bg-gray-50 border border-gray-200 focus:border-[#4A3728] focus:bg-white rounded-2xl text-sm font-semibold text-gray-800 outline-none transition-all shadow-sm"
+                                        autoComplete="username"
+                                        autoFocus
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Password Field */}
+                            <div>
+                                <label className="block text-[11px] font-black text-gray-500 uppercase tracking-wider mb-1.5 ml-1">
+                                    Password
+                                </label>
+                                <div className="relative flex items-center">
+                                    <div className="absolute left-4 text-gray-400">
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                        </svg>
+                                    </div>
+                                    <input
+                                        id="auth-password"
+                                        type={showPassword ? 'text' : 'password'}
+                                        value={password}
+                                        onChange={(e) => { setPassword(e.target.value); setError(''); }}
+                                        placeholder="Masukkan password"
+                                        className="w-full pl-12 pr-12 py-3.5 bg-gray-50 border border-gray-200 focus:border-[#4A3728] focus:bg-white rounded-2xl text-sm font-semibold text-gray-800 outline-none transition-all shadow-sm"
+                                        autoComplete="current-password"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword(!showPassword)}
+                                        className="absolute right-3 text-gray-400 hover:text-gray-600 p-1.5 cursor-pointer"
+                                        tabIndex={-1}
+                                    >
+                                        {showPassword ? (
+                                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                            </svg>
+                                        ) : (
+                                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                        )}
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Pesan Error */}
+                            {error && (
+                                <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-xs font-bold flex items-center gap-2 animate-fadeIn">
+                                    <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                                    </svg>
+                                    <span>{error}</span>
+                                </div>
+                            )}
+
+                            {/* Tombol Submit */}
                             <button
-                                type="button"
-                                onClick={() => setShowPassword(!showPassword)}
-                                className="login-eye-btn"
-                                tabIndex={-1}
+                                id="auth-submit"
+                                type="submit"
+                                disabled={isLoading}
+                                className="w-full mt-2 py-4 px-6 bg-gradient-to-r from-[#4A3728] via-[#5C3D2E] to-[#4A3728] hover:from-[#3B2A1E] hover:to-[#3B2A1E] text-white rounded-2xl font-bold text-sm shadow-xl shadow-amber-950/25 hover:shadow-amber-950/40 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                             >
-                                {showPassword ? (
-                                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                                    </svg>
+                                {isLoading ? (
+                                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                                 ) : (
-                                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                    </svg>
+                                    <>
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                                        </svg>
+                                        <span>Login</span>
+                                    </>
                                 )}
                             </button>
-                        </div>
+                        </form>
                     </div>
 
-                    {/* Confirm Password Field (Register only) */}
-                    {mode === 'register' && (
-                        <div className="login-field animate-fadeIn">
-                            <label className="login-label">Konfirmasi Password</label>
-                            <div className="login-input-wrap">
-                                <div className="login-input-icon">
-                                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                                    </svg>
-                                </div>
-                                <input
-                                    id="auth-confirm-password"
-                                    type={showPassword ? 'text' : 'password'}
-                                    value={confirmPassword}
-                                    onChange={(e) => { setConfirmPassword(e.target.value); setError(''); }}
-                                    placeholder="Ulangi password"
-                                    className="login-input"
-                                    autoComplete="new-password"
-                                />
-                            </div>
+                    {/* Footer Status */}
+                    <div className="mt-8 pt-5 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-400 font-medium">
+                        <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                            <span>CafeIN</span>
                         </div>
-                    )}
-
-                    {/* Error Message */}
-                    {error && (
-                        <div className="login-error">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
-                            </svg>
-                            <span>{error}</span>
-                        </div>
-                    )}
-
-                    {/* Success Message */}
-                    {successMessage && (
-                        <div className="p-3 bg-green-50 border border-green-200 rounded-xl text-green-700 text-xs font-bold flex items-center gap-2 animate-fadeIn">
-                            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                            </svg>
-                            <span>{successMessage}</span>
-                        </div>
-                    )}
-
-                    {/* Submit Button */}
-                    <button
-                        id="auth-submit"
-                        type="submit"
-                        className="login-btn"
-                        disabled={isLoading}
-                    >
-                        {isLoading ? (
-                            <div className="login-spinner"></div>
-                        ) : mode === 'login' ? (
-                            <>
-                                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-                                </svg>
-                                Masuk
-                            </>
-                        ) : (
-                            <>
-                                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                                </svg>
-                                Buat Akun & Masuk
-                            </>
-                        )}
-                    </button>
-                </form>
-
-                {/* Footer Switcher */}
-                <div className="mt-5 text-center text-xs text-gray-500">
-                    {mode === 'login' ? (
-                        <p>
-                            Belum punya akun?{' '}
-                            <button
-                                type="button"
-                                onClick={() => handleSwitchMode('register')}
-                                className="font-bold text-[#4A3728] hover:underline cursor-pointer"
-                            >
-                                Daftar di sini
-                            </button>
-                        </p>
-                    ) : (
-                        <p>
-                            Sudah punya akun?{' '}
-                            <button
-                                type="button"
-                                onClick={() => handleSwitchMode('login')}
-                                className="font-bold text-[#4A3728] hover:underline cursor-pointer"
-                            >
-                                Masuk sekarang
-                            </button>
-                        </p>
-                    )}
-                </div>
-
-                {/* Footer */}
-                <div className="login-footer">
-                    <p>V 2.1.0 • Cak Yusop POS</p>
+                        <span className="font-semibold text-gray-500">Cak Yusop POS v2.2.0</span>
+                    </div>
                 </div>
             </div>
         </div>

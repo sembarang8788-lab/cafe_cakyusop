@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-function PosView({ menuItems, onCheckout, onDeleteMenu }) {
+function PosView({ menuItems, onCheckout, onDeleteMenu, currentUser }) {
     const [cart, setCart] = useState([]);
     const [activeCategory, setActiveCategory] = useState('all');
 
@@ -18,14 +18,19 @@ function PosView({ menuItems, onCheckout, onDeleteMenu }) {
     const [checkoutWifi, setCheckoutWifi] = useState('CAK_YUSOP123');
 
     const categoryLabels = {
-        all: '📂 All Items',
+        all: '📂 Semua Item',
         makanan: '🍔 Makanan',
-        minuman: '☕ Minuman'
+        minuman: '☕ Minuman',
+        bahan_baku: '🌾 Bahan Baku',
+        alat: '⚙️ Alat & Mesin'
     };
 
-    const categories = ['all', ...new Set(menuItems.map(item => item.category || 'makanan'))];
+    // Hanya tampilkan barang yang aktif (tidak dinonaktifkan) di POS
+    const activeMenuItems = menuItems.filter(item => item.is_active !== false);
 
-    const filteredItems = menuItems.filter(item =>
+    const categories = ['all', ...new Set(activeMenuItems.map(item => item.category || 'makanan'))];
+
+    const filteredItems = activeMenuItems.filter(item =>
         activeCategory === 'all' || (item.category || 'makanan') === activeCategory
     );
 
@@ -61,7 +66,7 @@ function PosView({ menuItems, onCheckout, onDeleteMenu }) {
         
         const currentCart = [...cart];
         const currentTotal = total;
-        const name = customerName || 'Pelanggan';
+        const name = customerName.trim() || 'Pelanggan';
 
         const success = await onCheckout(cart);
         
@@ -70,11 +75,18 @@ function PosView({ menuItems, onCheckout, onDeleteMenu }) {
                 dateStyle: 'medium',
                 timeStyle: 'short'
             });
+
+            const now = new Date();
+            const dateCode = `${String(now.getFullYear()).slice(2)}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+            const randomCode = Math.floor(1000 + Math.random() * 9000);
+            const orderNo = `#CY-${dateCode}-${randomCode}`;
             
             setReceiptData({
+                orderNo: orderNo,
                 items: currentCart,
                 total: currentTotal,
                 customerName: name,
+                cashier: currentUser?.label || currentUser?.username || 'Kasir',
                 date: displayDate,
                 wifiPass: checkoutWifi
             });
@@ -374,53 +386,130 @@ function PosView({ menuItems, onCheckout, onDeleteMenu }) {
 
             {/* Receipt Modal */}
             {receiptData && (
-                <div className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm">
-                    <div className="bg-white max-w-sm w-full rounded-[32px] p-8 shadow-2xl relative overflow-hidden">
-                        {/* Printable Area - We control what is printed via CSS @media print */}
-                        <div className="printable-receipt bg-white text-gray-900">
-                            <h2 className="text-2xl font-black text-center mb-1 text-[#4A3728]">CAK YUSOP</h2>
-                            <p className="text-center text-xs font-bold text-gray-400 mb-6">{receiptData.date}</p>
-
-                            <div className="border-t-2 border-b-2 border-dashed border-gray-100 py-3 mb-5 text-center bg-gray-50/50 rounded-xl">
-                                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Atas Nama</p>
-                                <p className="text-xl font-black text-[#4A3728]">{receiptData.customerName}</p>
+                <div id="receipt-modal-overlay" className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto">
+                    <div id="receipt-modal-card" className="bg-white max-w-sm w-full rounded-[28px] p-6 sm:p-7 shadow-2xl relative border border-gray-100 my-auto text-gray-900">
+                        {/* Printable Receipt Area */}
+                        <div className="printable-receipt font-mono text-xs">
+                            {/* Header Kafe */}
+                            <div className="text-center pb-3 border-b-2 border-dashed border-gray-300">
+                                <div className="inline-block p-2 bg-[#4A3728] text-white rounded-xl mb-2 no-print shadow-sm">
+                                    <span className="text-xl">☕</span>
+                                </div>
+                                <h2 className="text-lg font-black tracking-wider text-[#4A3728] uppercase">CAK YUSOP COFFEE</h2>
+                                <p className="text-[11px] font-semibold text-gray-600 mt-0.5">Specialty Coffee & Eatery</p>
+                                <p className="text-[10px] text-gray-500">Jl. Gayungsari Barat No. 12, Surabaya</p>
+                                <p className="text-[10px] text-gray-500">Telp/WA: 0812-3456-7890</p>
                             </div>
 
-                            <div className="space-y-3 mb-5 max-h-[30vh] overflow-y-auto no-scrollbar">
-                                {receiptData.items.map(item => (
-                                    <div key={item.id} className="flex justify-between items-start text-sm font-bold">
-                                        <div className="flex-1 pr-2">
-                                            <span>{item.qty}x</span> <span className="text-gray-700">{item.name}</span>
+                            {/* Info Transaksi */}
+                            <div className="py-2.5 border-b border-dashed border-gray-300 space-y-1 text-[11px]">
+                                <div className="flex justify-between">
+                                    <span className="text-gray-500">No. Struk</span>
+                                    <span className="font-bold text-gray-900">{receiptData.orderNo || '#CY-ORD'}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-gray-500">Waktu</span>
+                                    <span className="font-medium text-gray-800">{receiptData.date}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-gray-500">Kasir</span>
+                                    <span className="font-medium text-gray-800">{receiptData.cashier || 'Kasir'}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-gray-500">Pelanggan</span>
+                                    <span className="font-bold text-[#4A3728]">{receiptData.customerName}</span>
+                                </div>
+                            </div>
+
+                            {/* Header Kolom Item */}
+                            <div className="flex justify-between text-[10px] font-bold text-gray-400 uppercase tracking-wider py-1.5 border-b border-dashed border-gray-300">
+                                <span>Item Menu</span>
+                                <span>Total (Rp)</span>
+                            </div>
+
+                            {/* Daftar Item Pesanan */}
+                            <div className="receipt-items-list divide-y divide-dashed divide-gray-100 py-1 max-h-[35vh] overflow-y-auto no-scrollbar">
+                                {receiptData.items.map((item, idx) => (
+                                    <div key={item.id || idx} className="py-2">
+                                        <div className="flex justify-between items-start font-bold text-[12px] text-gray-900">
+                                            <span className="flex-1 pr-2 leading-snug">{item.name}</span>
+                                            <span className="text-right whitespace-nowrap">
+                                                {(item.price * item.qty).toLocaleString('id-ID')}
+                                            </span>
                                         </div>
-                                        <span className="text-gray-900 whitespace-nowrap">Rp {(item.price * item.qty).toLocaleString()}</span>
+                                        <div className="text-[11px] text-gray-500 mt-0.5">
+                                            {item.qty} x {Number(item.price).toLocaleString('id-ID')}
+                                        </div>
                                     </div>
                                 ))}
                             </div>
 
-                            <div className="border-t-2 border-dashed border-gray-100 pt-4 flex justify-between items-center mb-6">
-                                <span className="font-extrabold text-sm text-gray-400 uppercase tracking-widest">Total Bayar</span>
-                                <span className="font-black text-xl text-[#4A3728]">Rp {receiptData.total.toLocaleString()}</span>
+                            {/* Rincian Pembayaran */}
+                            <div className="border-t-2 border-dashed border-gray-300 pt-2.5 mt-2 space-y-1 text-[11px]">
+                                <div className="flex justify-between text-gray-600">
+                                    <span>Subtotal ({receiptData.items.reduce((s, i) => s + i.qty, 0)} item)</span>
+                                    <span>Rp {receiptData.total.toLocaleString('id-ID')}</span>
+                                </div>
+                                <div className="flex justify-between text-gray-500">
+                                    <span>Diskon</span>
+                                    <span>Rp 0</span>
+                                </div>
+                                <div className="flex justify-between text-gray-500">
+                                    <span>Pajak (PB1 0%)</span>
+                                    <span>Rp 0</span>
+                                </div>
+                                <div className="border-t border-dashed border-gray-300 pt-2 flex justify-between items-center text-sm font-black text-gray-900">
+                                    <span className="uppercase tracking-wider">TOTAL BAYAR</span>
+                                    <span className="text-base text-[#4A3728]">
+                                        Rp {receiptData.total.toLocaleString('id-ID')}
+                                    </span>
+                                </div>
+                                <div className="flex justify-between text-[11px] pt-1 text-gray-600">
+                                    <span>Metode Bayar</span>
+                                    <span className="font-bold text-gray-800">Tunai / Cash</span>
+                                </div>
+                                <div className="flex justify-between text-[11px] text-emerald-700 font-bold">
+                                    <span>Status</span>
+                                    <span>LUNAS [PAID]</span>
+                                </div>
                             </div>
 
-                            <div className="bg-[#4A3728] rounded-2xl p-4 text-center mb-2 shadow-inner">
-                                <p className="text-[10px] font-bold text-white/70 uppercase tracking-widest mb-1">Pass Wifi Gratis</p>
-                                <p className="font-mono font-black text-2xl tracking-[0.2em] text-white">{receiptData.wifiPass}</p>
+                            {/* Box WiFi Pengunjung */}
+                            <div className="border border-dashed border-gray-300 bg-amber-50/60 rounded-xl p-3 text-center my-3">
+                                <p className="text-[9px] font-black text-gray-500 uppercase tracking-widest mb-0.5">
+                                    📶 FREE HIGH-SPEED WI-FI
+                                </p>
+                                <p className="text-[10px] text-gray-600 font-bold">SSID: <span className="text-gray-900">CAK_YUSOP_GUEST</span></p>
+                                <p className="text-xs font-mono font-black text-[#4A3728] tracking-widest mt-1 bg-white py-1 px-3 rounded-lg border border-amber-200/80 inline-block shadow-sm">
+                                    {receiptData.wifiPass}
+                                </p>
                             </div>
-                            <p className="text-[10px] text-center text-gray-400 font-bold mt-4 mb-6">Terima Kasih Atas Kunjungannya!</p>
+
+                            {/* Footer Ucapan */}
+                            <div className="text-center pt-1 pb-1 text-[10px] text-gray-500 space-y-0.5 border-t border-dashed border-gray-300">
+                                <p className="font-bold text-gray-700 pt-1">Terima kasih atas kunjungan Anda! ☕</p>
+                                <p>Nikmati santai Anda bersama Cak Yusop</p>
+                                <p className="text-[9px] text-gray-400">Instagram: @cafe_cakyusop</p>
+                                <p className="text-[9px] text-gray-400 italic pt-1 border-t border-dotted border-gray-200">
+                                    * Barang yang sudah dibeli tidak dapat ditukar *
+                                </p>
+                            </div>
                         </div>
 
                         {/* Action Buttons (Hidden when printing via .no-print class) */}
-                        <div className="flex gap-3 no-print items-center pt-2">
+                        <div className="flex gap-2.5 no-print items-center pt-4 border-t border-gray-100 mt-2">
                             <button
                                 onClick={() => window.print()}
-                                className="flex-1 bg-green-500 text-white py-3.5 rounded-xl font-bold text-sm hover:bg-green-600 shadow-lg shadow-green-500/30 transition-all flex items-center justify-center gap-2"
+                                className="flex-1 bg-[#4A3728] hover:bg-black text-white py-3 px-4 rounded-xl font-bold text-sm shadow-md shadow-amber-950/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
                             >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
-                                Print Struk
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                                </svg>
+                                Cetak Struk
                             </button>
                             <button
                                 onClick={() => setReceiptData(null)}
-                                className="flex-1 bg-gray-100 text-gray-700 py-3.5 rounded-xl font-bold text-sm hover:bg-gray-200 transition-all"
+                                className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 px-4 rounded-xl font-bold text-sm transition-all cursor-pointer text-center"
                             >
                                 Selesai
                             </button>

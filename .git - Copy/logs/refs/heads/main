@@ -1,0 +1,5 @@
+0000000000000000000000000000000000000000 fc54f3bf4b6eeccd8488f57cb0c60b21e048fe7f sembarang8788-lab <sembarang8788@gmail.com> 1773675333 +0700	commit (initial): feat: Cafe POS with Supabase - category filter, edit inventory, analytics dashboard
+fc54f3bf4b6eeccd8488f57cb0c60b21e048fe7f fc54f3bf4b6eeccd8488f57cb0c60b21e048fe7f sembarang8788-lab <sembarang8788@gmail.com> 1773676581 +0700	Branch: renamed refs/heads/master to refs/heads/main
+fc54f3bf4b6eeccd8488f57cb0c60b21e048fe7f 82099a2da0aa76ea9af9bbe7d67e1812739c6751 sembarang8788-lab <sembarang8788@gmail.com> 1773678911 +0700	commit: chore: enable network access and prepare for deployment
+82099a2da0aa76ea9af9bbe7d67e1812739c6751 935d8c53525148f13788d61d50dfbc9e6d512374 sembarang8788-lab <sembarang8788@gmail.com> 1773686053 +0700	commit: Setup GitHub Pages deployment for cafe_cakyusop repo
+935d8c53525148f13788d61d50dfbc9e6d512374 c089531d7d54f1d6b35b2cb88284cd7339ca5bcb sembarang8788-lab <sembarang8788@gmail.com> 1791693764 +0700	commit: oke

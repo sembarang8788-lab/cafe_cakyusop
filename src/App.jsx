@@ -4,10 +4,11 @@ import Sidebar from './components/Sidebar';
 import PosView from './components/PosView';
 import InventoryView from './components/InventoryView';
 import ReportView from './components/ReportView';
+import UserManagementView from './components/UserManagementView';
 import AddMenuModal from './components/AddMenuModal';
 import EditMenuModal from './components/EditMenuModal';
 import UserProfileModal from './components/UserProfileModal';
-import { initialMenuItems, initialOrders } from './data';
+import { initialMenuItems, initialOrders, initialExpenses } from './data';
 import { supabase } from './supabaseClient';
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
     const [menuItems, setMenuItems] = useState([]);
     const [orders, setOrders] = useState([]);
     const [orderItems, setOrderItems] = useState([]);
+    const [expenses, setExpenses] = useState(initialExpenses);
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [editingItem, setEditingItem] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -55,10 +57,15 @@ function App() {
         }
     }, [currentUser]);
 
-    // If user role tries to access report, redirect to pos
+    // Role protection: Kasir only allowed to access 'pos'
     useEffect(() => {
-        if (currentUser && currentUser.role === 'user' && activeView === 'report') {
-            setActiveView('pos');
+        if (currentUser) {
+            const role = currentUser.role;
+            const isKasir = role === 'kasir' || role === 'user';
+
+            if (isKasir && activeView !== 'pos') {
+                setActiveView('pos');
+            }
         }
     }, [activeView, currentUser]);
 
@@ -92,11 +99,24 @@ function App() {
             if (!itemsError && itemsData) {
                 setOrderItems(itemsData);
             }
+
+            // Fetch Expenses (tabel: expenses - Biaya Operasional)
+            const { data: expData, error: expError } = await supabase
+                .from('expenses')
+                .select('*')
+                .order('date', { ascending: false });
+
+            if (!expError && expData) {
+                setExpenses(expData);
+            } else {
+                setExpenses(initialExpenses);
+            }
         } catch (error) {
             console.error('Error fetching data:', error);
             // Fallback to initial data if Supabase tables are not ready
             setMenuItems(initialMenuItems);
             setOrders(initialOrders);
+            setExpenses(initialExpenses);
         } finally {
             setLoading(false);
         }
@@ -119,7 +139,7 @@ function App() {
 
     const handleDeleteMenu = async (id, name = '', skipConfirm = false) => {
         if (!skipConfirm) {
-            const confirmMsg = name ? `Hapus permanen menu "${name}"?` : 'Hapus permanen menu ini?';
+            const confirmMsg = name ? `Hapus permanen barang "${name}"?` : 'Hapus permanen barang ini?';
             if (!window.confirm(confirmMsg)) return;
         }
         try {
@@ -129,7 +149,6 @@ function App() {
                 .eq('id', id);
 
             if (error) {
-                // If it's a fallback mock item (not in Supabase)
                 if (String(id).startsWith('item-')) {
                     setMenuItems(prev => prev.filter(item => item.id !== id));
                     return;
@@ -160,6 +179,71 @@ function App() {
         } catch (error) {
             alert('Error updating product: ' + error.message);
         }
+    };
+
+    // Nonaktifkan / Aktifkan Kembali Barang
+    const handleToggleStatusMenu = async (item) => {
+        const nextActive = item.is_active === false ? true : false;
+        const deactivated_at = nextActive ? null : new Date().toISOString();
+        const actionLabel = nextActive ? 'mengaktifkan kembali' : 'menonaktifkan';
+
+        if (!window.confirm(`Yakin ingin ${actionLabel} barang "${item.name}"?`)) {
+            return;
+        }
+
+        try {
+            const { error } = await supabase
+                .from('products')
+                .update({ is_active: nextActive, deactivated_at })
+                .eq('id', item.id);
+
+            if (error) throw error;
+
+            setMenuItems(prev => prev.map(m => m.id === item.id ? { ...m, is_active: nextActive, deactivated_at } : m));
+        } catch (err) {
+            alert('Gagal mengubah status barang: ' + err.message);
+        }
+    };
+
+    const handleAddExpense = async (newExp) => {
+        try {
+            const { data, error } = await supabase
+                .from('expenses')
+                .insert([{ ...newExp }])
+                .select();
+            if (error) throw error;
+            setExpenses(prev => [data[0], ...prev]);
+            return { success: true };
+        } catch (err) {
+            console.warn('Expense fallback local:', err.message);
+            const localExp = { id: 'exp-' + Date.now(), ...newExp };
+            setExpenses(prev => [localExp, ...prev]);
+            return { success: true };
+        }
+    };
+
+    const handleEditExpense = async (id, updatedExp) => {
+        try {
+            const { data, error } = await supabase
+                .from('expenses')
+                .update(updatedExp)
+                .eq('id', id)
+                .select();
+            if (error) throw error;
+            setExpenses(prev => prev.map(e => e.id === id ? data[0] : e));
+            return { success: true };
+        } catch (err) {
+            console.warn('Expense edit fallback local:', err.message);
+            setExpenses(prev => prev.map(e => e.id === id ? { ...e, ...updatedExp } : e));
+            return { success: true };
+        }
+    };
+
+    const handleDeleteExpense = async (id) => {
+        try {
+            await supabase.from('expenses').delete().eq('id', id);
+        } catch (err) {}
+        setExpenses(prev => prev.filter(e => e.id !== id));
     };
 
     const handleCheckout = async (cart) => {
@@ -195,8 +279,11 @@ function App() {
         return <LoginPage onLogin={handleLogin} />;
     }
 
+    const isKasir = currentUser.role === 'kasir' || currentUser.role === 'user';
+    const canAccessManagement = currentUser.role === 'admin' || currentUser.role === 'owner';
+
     return (
-        <div className="flex h-screen overflow-hidden bg-[#F9FAFB] relative text-gray-900">
+        <div className="flex h-screen overflow-hidden bg-[#FAF7F2] relative text-gray-900 font-sans">
             {/* Mobile Overlay */}
             {isMobileMenuOpen && (
                 <div
@@ -240,23 +327,43 @@ function App() {
                 </header>
 
                 <div className="flex-1 overflow-hidden relative flex flex-col">
+                    {/* View: POS (Akses semua role) */}
                     {activeView === 'pos' && (
                         <PosView 
                             menuItems={menuItems} 
                             onCheckout={handleCheckout} 
                             onDeleteMenu={handleDeleteMenu} 
+                            currentUser={currentUser}
                         />
                     )}
-                    {activeView === 'inventory' && (
+
+                    {/* View: Inventori (Hanya Admin & Owner, Kasir tidak bisa) */}
+                    {activeView === 'inventory' && canAccessManagement && (
                         <InventoryView
                             menuItems={menuItems}
                             onDelete={handleDeleteMenu}
                             onEdit={(item) => setEditingItem(item)}
                             onOpenAddModal={() => setIsAddModalOpen(true)}
+                            onToggleStatus={handleToggleStatusMenu}
                         />
                     )}
-                    {activeView === 'report' && currentUser.role === 'admin' && (
-                        <ReportView orders={orders} orderItems={orderItems} menuItems={menuItems} />
+
+                    {/* View: Analytics & Omset (Admin & Owner) */}
+                    {activeView === 'report' && canAccessManagement && (
+                        <ReportView 
+                            orders={orders} 
+                            orderItems={orderItems} 
+                            menuItems={menuItems}
+                            expenses={expenses}
+                            onAddExpense={handleAddExpense}
+                            onEditExpense={handleEditExpense}
+                            onDeleteExpense={handleDeleteExpense}
+                        />
+                    )}
+
+                    {/* View: Manajemen Pengguna (Admin & Owner) */}
+                    {activeView === 'users' && canAccessManagement && (
+                        <UserManagementView currentUser={currentUser} />
                     )}
                 </div>
             </main>

@@ -1,4 +1,8 @@
 function Sidebar({ activeView, onNavigate, userRole, userLabel, username, onLogout, onOpenProfile }) {
+    const isOwner = userRole === 'owner';
+    const isAdmin = userRole === 'admin';
+    const isKasir = userRole === 'kasir' || userRole === 'user';
+
     const allLinks = [
         {
             id: 'pos',
@@ -9,29 +13,40 @@ function Sidebar({ activeView, onNavigate, userRole, userLabel, username, onLogo
                         d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
             ),
-            roles: ['admin', 'user']
+            roles: ['owner', 'admin', 'kasir', 'user']
         },
         {
             id: 'inventory',
-            label: 'Inventory',
+            label: 'Inventori & Bahan',
             icon: (
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
                         d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 11m8 4V4.5" />
                 </svg>
             ),
-            roles: ['admin', 'user']
+            roles: ['owner', 'admin'] // Kasir TIDAK BISA AKSES INVENTORI
         },
         {
             id: 'report',
-            label: 'Analytics',
+            label: 'Analytics & Omset',
             icon: (
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
                         d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                 </svg>
             ),
-            roles: ['admin']
+            roles: ['owner', 'admin']
+        },
+        {
+            id: 'users',
+            label: isOwner ? 'Kelola Pengguna' : 'Kelola Kasir',
+            icon: (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
+                        d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+            ),
+            roles: ['owner', 'admin']
         }
     ];
 
@@ -39,10 +54,12 @@ function Sidebar({ activeView, onNavigate, userRole, userLabel, username, onLogo
     const links = allLinks.filter(link => link.roles.includes(userRole));
 
     const roleColors = {
-        admin: { bg: 'bg-amber-100', text: 'text-amber-700', dot: 'bg-amber-500' },
-        user: { bg: 'bg-blue-100', text: 'text-blue-700', dot: 'bg-blue-500' },
+        owner: { bg: 'bg-purple-100', text: 'text-purple-700', dot: 'bg-purple-500', avatar: 'bg-purple-600' },
+        admin: { bg: 'bg-amber-100', text: 'text-amber-700', dot: 'bg-amber-500', avatar: 'bg-amber-600' },
+        kasir: { bg: 'bg-blue-100', text: 'text-blue-700', dot: 'bg-blue-500', avatar: 'bg-blue-600' },
+        user: { bg: 'bg-blue-100', text: 'text-blue-700', dot: 'bg-blue-500', avatar: 'bg-blue-600' },
     };
-    const rc = roleColors[userRole] || roleColors.user;
+    const rc = roleColors[userRole] || roleColors.kasir;
 
     return (
         <aside className="w-72 bg-white border-r border-gray-100 flex flex-col z-20 h-full overflow-y-auto custom-scroll">
@@ -53,15 +70,17 @@ function Sidebar({ activeView, onNavigate, userRole, userLabel, username, onLogo
                 </h1>
                 <div className="mt-2 flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
-                    <span className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">Premium Management</span>
+                    <span className="text-[10px] font-bold tracking-widest text-gray-400 uppercase">
+                        {isOwner ? 'Owner Dashboard' : isAdmin ? 'Admin Management' : 'Kasir POS'}
+                    </span>
                 </div>
             </div>
 
             {/* User Info Badge */}
             <div className="px-6 mb-2">
                 <div className={`flex items-center gap-3 px-4 py-3 rounded-2xl ${rc.bg} border border-opacity-20`}>
-                    <div className={`w-9 h-9 rounded-xl ${userRole === 'admin' ? 'bg-amber-500' : 'bg-blue-500'} text-white flex items-center justify-center font-black text-sm shadow-sm`}>
-                        {username.charAt(0).toUpperCase()}
+                    <div className={`w-9 h-9 rounded-xl ${rc.avatar} text-white flex items-center justify-center font-black text-sm shadow-sm`}>
+                        {(username || 'U').charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
                         <p className="font-bold text-sm text-gray-800 truncate capitalize">{username}</p>
@@ -104,7 +123,7 @@ function Sidebar({ activeView, onNavigate, userRole, userLabel, username, onLogo
                     </div>
                     <p className="text-xs font-bold text-gray-700">Service Operational</p>
                     <div className="mt-4 pt-4 border-t border-gray-200">
-                        <p className="text-[10px] text-gray-400 font-medium">V 2.1.0 • Cak Yusop POS</p>
+                        <p className="text-[10px] text-gray-400 font-medium">V 2.2.0 • Cak Yusop POS</p>
                     </div>
                 </div>
 

@@ -457,24 +457,112 @@ input:focus {
 
 /* ===== END LOGIN PAGE STYLES ===== */
 
-/* Print Styles for Receipt */
+/* ===== PRINT STYLES FOR THERMAL CAFE RECEIPT ===== */
 @media print {
-  body * {
-    visibility: hidden;
+  @page {
+    size: auto;
+    margin: 4mm 2mm;
   }
-  .printable-receipt, .printable-receipt * {
-    visibility: visible;
-  }
-  .printable-receipt {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100% !important;
-    box-shadow: none !important;
-    padding: 0 !important;
+
+  /* Reset body and all scroll/overflow containers */
+  html,
+  body,
+  #root,
+  #root > div,
+  main,
+  section {
+    background: #ffffff !important;
+    color: #000000 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    position: static !important;
     margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
-  .no-print {
+
+  /* Sembunyikan semua elemen UI aplikasi kecuali receipt modal */
+  aside,
+  header,
+  #view-pos > div:not(#receipt-modal-overlay),
+  .no-print,
+  button {
     display: none !important;
   }
+
+  /* Reset modal overlay agar tidak fixed dan tidak clipping di tengah layar */
+  #receipt-modal-overlay {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Format kartu struk agar sesuai standar kertas thermal 80mm / 58mm */
+  #receipt-modal-card {
+    display: block !important;
+    position: static !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 2mm 0 !important;
+    margin: 0 auto !important;
+    max-width: 78mm !important;
+    width: 78mm !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
+
+  .printable-receipt {
+    display: block !important;
+    width: 100% !important;
+    max-width: 78mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+    font-family: 'Courier New', Courier, Consolas, monospace !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  .printable-receipt * {
+    color: #000000 !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Hilangkan limit tinggi dan scroll pada daftar pesanan saat diprint */
+  .printable-receipt .receipt-items-list {
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+
+  .printable-receipt h2 {
+    font-size: 15px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.05em !important;
+  }
+
+  .printable-receipt .border-dashed {
+    border-color: #666666 !important;
+  }
+
+  .printable-receipt .bg-amber-50\/60,
+  .printable-receipt .bg-white {
+    background: transparent !important;
+  }
 }
+

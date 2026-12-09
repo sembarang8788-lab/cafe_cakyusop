@@ -35,14 +35,14 @@ function getItemPrice(item) {
     return Number.isFinite(price) ? price : 0;
 }
 
-function ReportView({ 
-    orders = [], 
-    orderItems = [], 
-    menuItems = [], 
-    expenses = [], 
-    onAddExpense, 
+function ReportView({
+    orders = [],
+    orderItems = [],
+    menuItems = [],
+    expenses = [],
+    onAddExpense,
     onEditExpense,
-    onDeleteExpense 
+    onDeleteExpense
 }) {
     const [activeFilter, setActiveFilter] = useState('week');
     const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
@@ -202,13 +202,13 @@ function ReportView({
             }
         });
 
-        return { 
-            filteredOrders: filtered, 
-            chartLabels: labels, 
-            chartRevenueValues: revenueValues, 
-            chartProfitValues: profitValues, 
-            periodLabel, 
-            peakHour: peakTime 
+        return {
+            filteredOrders: filtered,
+            chartLabels: labels,
+            chartRevenueValues: revenueValues,
+            chartProfitValues: profitValues,
+            periodLabel,
+            peakHour: peakTime
         };
     }, [orders, orderItems, menuItems, activeFilter]);
 
@@ -369,7 +369,7 @@ function ReportView({
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-            legend: { 
+            legend: {
                 display: true,
                 position: 'top',
                 labels: {
@@ -413,7 +413,7 @@ function ReportView({
     return (
         <section id="view-report" className="flex-1 p-4 lg:p-10 overflow-y-auto custom-scroll bg-[#FAF7F2] font-sans">
             <div className="max-w-7xl mx-auto space-y-8">
-                
+
                 {/* 1. HEADER DASHBOARD */}
                 <header className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-5 bg-white p-6 sm:p-8 rounded-[32px] border border-amber-950/5 shadow-sm">
                     <div>
@@ -449,11 +449,10 @@ function ReportView({
                                 <button
                                     key={f.key}
                                     onClick={() => setActiveFilter(f.key)}
-                                    className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                                        activeFilter === f.key
-                                            ? 'bg-[#2D1B0E] text-amber-300 shadow-md'
-                                            : 'text-gray-500 hover:text-gray-800'
-                                    }`}
+                                    className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${activeFilter === f.key
+                                        ? 'bg-[#2D1B0E] text-amber-300 shadow-md'
+                                        : 'text-gray-500 hover:text-gray-800'
+                                        }`}
                                 >
                                     {f.label}
                                 </button>
@@ -464,7 +463,7 @@ function ReportView({
 
                 {/* 2. KARTU RUMUS LABA BERSIH (4 KARTU BERKONTRAST TINGGI) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                    
+
                     {/* Card 1: TOTAL OMSET KOTOR */}
                     <div className="bg-white p-6 sm:p-7 rounded-[28px] border border-amber-900/10 shadow-sm relative overflow-hidden">
                         <div className="flex items-center justify-between mb-2">
@@ -514,11 +513,10 @@ function ReportView({
                     </div>
 
                     {/* Card 4: LABA BERSIH RIIL (HERO RADIANT CARD) */}
-                    <div className={`p-6 sm:p-7 rounded-[28px] text-white shadow-xl relative overflow-hidden group ${
-                        financialStats.netProfit >= 0
-                            ? 'bg-gradient-to-br from-[#064E3B] via-[#047857] to-[#065F46] border border-emerald-400/40 shadow-emerald-950/20'
-                            : 'bg-gradient-to-br from-[#7F1D1D] to-[#991B1B] border border-red-400/40'
-                    }`}>
+                    <div className={`p-6 sm:p-7 rounded-[28px] text-white shadow-xl relative overflow-hidden group ${financialStats.netProfit >= 0
+                        ? 'bg-gradient-to-br from-[#064E3B] via-[#047857] to-[#065F46] border border-emerald-400/40 shadow-emerald-950/20'
+                        : 'bg-gradient-to-br from-[#7F1D1D] to-[#991B1B] border border-red-400/40'
+                        }`}>
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-[11px] font-black uppercase tracking-widest text-emerald-200">
                                 4. Laba Bersih Riil (Net Profit)
@@ -539,7 +537,7 @@ function ReportView({
 
                 {/* 3. DUA PANEL: GRAFIK OMSET VS PROFIT & PENCATATAN OPERASIONAL */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-                    
+
                     {/* Grafik Tren (2/3 width) */}
                     <div className="lg:col-span-2 bg-white p-6 sm:p-8 rounded-[32px] border border-amber-900/5 shadow-sm flex flex-col justify-between">
                         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-6">
@@ -653,7 +651,7 @@ function ReportView({
                                 <span>🏆 Top 5 Menu Terlaris</span>
                             </h4>
                             <p className="text-xs text-gray-400 font-medium mt-0.5">
-                                Grafik batang berdasarkan jumlah item terjual
+                                Grafik Penjualan berdasarkan jumlah item terjual
                             </p>
                         </div>
                         <span className="text-xs font-bold text-gray-500 bg-gray-50 px-3 py-1 rounded-xl">
@@ -670,83 +668,83 @@ function ReportView({
                         </div>
                     ) : (
                         <div className="rounded-[24px] border border-amber-900/5 bg-[#FFFDFC] p-4 sm:p-6">
-                                <div className="flex items-start justify-between gap-3 mb-5">
-                                    <div>
-                                        <p className="text-xs font-black uppercase tracking-widest text-[#8A7A6E]">📊 Grafik Batang</p>
-                                        <p className="text-xs font-semibold text-gray-500 mt-1">Jumlah item terjual · {periodLabel}</p>
-                                    </div>
-                                    <div className="text-right">
-                                        <p className="text-lg leading-none font-black text-[#4A3728]">
-                                            {topProducts.reduce((total, product) => total + product.totalQty, 0).toLocaleString('id-ID')}
-                                        </p>
-                                        <p className="text-[9px] font-bold text-gray-400 uppercase mt-1">item terjual</p>
-                                    </div>
+                            <div className="flex items-start justify-between gap-3 mb-5">
+                                <div>
+                                    <p className="text-xs font-black uppercase tracking-widest text-[#8A7A6E]">📊 Grafik Penjualan</p>
+                                    <p className="text-xs font-semibold text-gray-500 mt-1">Jumlah item terjual · {periodLabel}</p>
                                 </div>
-                                <div className="h-72 sm:h-80">
-                                    <Bar
-                                        data={{
-                                            labels: topProducts.map((product, index) => `${index + 1}. ${product.name}`),
-                                            datasets: [{
-                                                label: 'Jumlah Terjual',
-                                                data: topProducts.map(product => product.totalQty),
-                                                backgroundColor: ['#4A3728', '#6F5A49', '#927C69', '#B09A88', '#D3C3B5'],
-                                                borderColor: ['#4A3728', '#6F5A49', '#927C69', '#B09A88', '#C4B3A3'],
+                                <div className="text-right">
+                                    <p className="text-lg leading-none font-black text-[#4A3728]">
+                                        {topProducts.reduce((total, product) => total + product.totalQty, 0).toLocaleString('id-ID')}
+                                    </p>
+                                    <p className="text-[9px] font-bold text-gray-400 uppercase mt-1">item terjual</p>
+                                </div>
+                            </div>
+                            <div className="h-72 sm:h-80">
+                                <Bar
+                                    data={{
+                                        labels: topProducts.map((product, index) => `${index + 1}. ${product.name}`),
+                                        datasets: [{
+                                            label: 'Jumlah Terjual',
+                                            data: topProducts.map(product => product.totalQty),
+                                            backgroundColor: ['#4A3728', '#6F5A49', '#927C69', '#B09A88', '#D3C3B5'],
+                                            borderColor: ['#4A3728', '#6F5A49', '#927C69', '#B09A88', '#C4B3A3'],
+                                            borderWidth: 1,
+                                            borderRadius: 8,
+                                            borderSkipped: false,
+                                            maxBarThickness: 28,
+                                            categoryPercentage: 0.72,
+                                            barPercentage: 0.78,
+                                        }],
+                                    }}
+                                    options={{
+                                        indexAxis: 'y',
+                                        maintainAspectRatio: false,
+                                        responsive: true,
+                                        animation: { duration: 700, easing: 'easeOutQuart' },
+                                        layout: { padding: { right: 8 } },
+                                        plugins: {
+                                            legend: { display: false },
+                                            tooltip: {
+                                                backgroundColor: '#1E120A',
+                                                titleColor: '#FBBF24',
+                                                bodyColor: '#FFFFFF',
+                                                titleFont: { weight: 'bold', size: 12 },
+                                                bodyFont: { weight: 'bold', size: 11 },
+                                                padding: 14,
+                                                cornerRadius: 14,
+                                                borderColor: 'rgba(245, 158, 11, 0.3)',
                                                 borderWidth: 1,
-                                                borderRadius: 8,
-                                                borderSkipped: false,
-                                                maxBarThickness: 28,
-                                                categoryPercentage: 0.72,
-                                                barPercentage: 0.78,
-                                            }],
-                                        }}
-                                        options={{
-                                            indexAxis: 'y',
-                                            maintainAspectRatio: false,
-                                            responsive: true,
-                                            animation: { duration: 700, easing: 'easeOutQuart' },
-                                            layout: { padding: { right: 8 } },
-                                            plugins: {
-                                                legend: { display: false },
-                                                tooltip: {
-                                                    backgroundColor: '#1E120A',
-                                                    titleColor: '#FBBF24',
-                                                    bodyColor: '#FFFFFF',
-                                                    titleFont: { weight: 'bold', size: 12 },
-                                                    bodyFont: { weight: 'bold', size: 11 },
-                                                    padding: 14,
-                                                    cornerRadius: 14,
-                                                    borderColor: 'rgba(245, 158, 11, 0.3)',
-                                                    borderWidth: 1,
-                                                    displayColors: false,
-                                                    callbacks: {
-                                                        label: context => ` Jumlah Terjual: ${Number(context.raw).toLocaleString('id-ID')} item`,
-                                                    },
+                                                displayColors: false,
+                                                callbacks: {
+                                                    label: context => ` Jumlah Terjual: ${Number(context.raw).toLocaleString('id-ID')} item`,
                                                 },
                                             },
-                                            scales: {
-                                                x: {
-                                                    beginAtZero: true,
-                                                    ticks: {
-                                                        precision: 0,
-                                                        color: '#8A7A6E',
-                                                        font: { weight: 'bold', size: 10 },
-                                                    },
-                                                    grid: { color: '#EBE5DF', borderDash: [4, 4], drawTicks: false },
-                                                    border: { display: false },
+                                        },
+                                        scales: {
+                                            x: {
+                                                beginAtZero: true,
+                                                ticks: {
+                                                    precision: 0,
+                                                    color: '#8A7A6E',
+                                                    font: { weight: 'bold', size: 10 },
                                                 },
-                                                y: {
-                                                    grid: { display: false },
-                                                    border: { display: false },
-                                                    ticks: {
-                                                        color: '#4A3728',
-                                                        font: { weight: 'bold', size: 10 },
-                                                        padding: 8,
-                                                    },
+                                                grid: { color: '#EBE5DF', borderDash: [4, 4], drawTicks: false },
+                                                border: { display: false },
+                                            },
+                                            y: {
+                                                grid: { display: false },
+                                                border: { display: false },
+                                                ticks: {
+                                                    color: '#4A3728',
+                                                    font: { weight: 'bold', size: 10 },
+                                                    padding: 8,
                                                 },
                                             },
-                                        }}
-                                    />
-                                </div>
+                                        },
+                                    }}
+                                />
+                            </div>
                         </div>
                     )}
                 </div>

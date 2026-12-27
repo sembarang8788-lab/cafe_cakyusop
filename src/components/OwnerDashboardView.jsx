@@ -41,9 +41,13 @@ function OwnerDashboardView({ orders = [], orderItems = [], menuItems = [], expe
                     <section className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 flex flex-col h-full">
                         <h3 className="text-lg font-extrabold text-[#4A3728]">Laporan dari Kasir</h3>
                         <p className="text-sm text-gray-500 mt-1">Ringkasan transaksi dan omset yang masuk dari POS kasir.</p>
+                        <div className="mt-4 space-y-1 text-sm text-gray-600">
+                            <p>Total transaksi: <span className="font-bold text-[#4A3728]">{totalTransaksi}</span></p>
+                            <p>Total omset: <span className="font-bold text-[#4A3728]">{formatRupiah(totalOmset)}</span></p>
+                        </div>
                         <button
                             onClick={() => onNavigate('report')}
-                            className="mt-auto pt-5"><span className="inline-block px-5 py-3 rounded-2xl bg-[#4A3728] text-white font-bold hover:opacity-90"
+                            className="mt-auto pt-5 text-left"><span className="inline-block px-5 py-3 rounded-2xl bg-[#4A3728] text-white font-bold hover:opacity-90"
                         >
                             Lihat Analisis & Omset
                         </span></button>
@@ -53,13 +57,14 @@ function OwnerDashboardView({ orders = [], orderItems = [], menuItems = [], expe
                         <h3 className="text-lg font-extrabold text-[#4A3728]">Pengawasan Admin</h3>
                         <p className="text-sm text-gray-500 mt-1">
                             Pantau pengelolaan menu, inventori, bahan, dan pengguna yang dilakukan admin.
-                            {stokMenipis.length > 0
-                                ? ` Saat ini ada ${stokMenipis.length} menu/bahan yang stoknya perlu diperhatikan.`
-                                : ' Saat ini tidak ada stok menipis yang terdeteksi.'}
                         </p>
+                        <div className="mt-4 space-y-1 text-sm text-gray-600">
+                            <p>Menu aktif: <span className="font-bold text-[#4A3728]">{menuAktif}</span></p>
+                            <p>Stok menipis: <span className="font-bold text-[#4A3728]">{stokMenipis.length} menu/bahan</span></p>
+                        </div>
                         <button
                             onClick={() => onNavigate('users')}
-                            className="mt-auto pt-5"><span className="inline-block px-5 py-3 rounded-2xl bg-purple-600 text-white font-bold hover:opacity-90"
+                            className="mt-auto pt-5 text-left"><span className="inline-block px-5 py-3 rounded-2xl bg-purple-600 text-white font-bold hover:opacity-90"
                         >
                             Awasi Pengguna
                         </span></button>

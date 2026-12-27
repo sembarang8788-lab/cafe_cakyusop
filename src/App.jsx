@@ -35,7 +35,7 @@ function App() {
     const handleLogin = (user) => {
         setCurrentUser(user);
         localStorage.setItem('cak_yusop_user', JSON.stringify(user));
-        setActiveView(user.role === 'owner' ? 'owner-dashboard' : 'pos');
+        setActiveView(user.role === 'owner' ? 'owner-dashboard' : user.role === 'admin' ? 'inventory' : 'pos');
     };
 
     // Logout handler
@@ -71,8 +71,8 @@ function App() {
             if (role === 'owner' && !ownerViews.includes(activeView)) {
                 setActiveView('owner-dashboard');
             }
-            if (role === 'admin' && activeView === 'report') {
-                setActiveView('pos');
+            if (role === 'admin' && (activeView === 'report' || activeView === 'pos')) {
+                setActiveView('inventory');
             }
         }
     }, [activeView, currentUser]);
@@ -347,7 +347,7 @@ function App() {
                     )}
 
                     {/* View: POS (kasir/admin; owner tidak mengerjakan transaksi) */}
-                    {activeView === 'pos' && currentUser.role !== 'owner' && (
+                    {activeView === 'pos' && isKasir && (
                         <PosView 
                             menuItems={menuItems} 
                             onCheckout={handleCheckout} 

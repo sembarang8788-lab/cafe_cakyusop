@@ -71,6 +71,9 @@ function App() {
             if (role === 'owner' && !ownerViews.includes(activeView)) {
                 setActiveView('owner-dashboard');
             }
+            if (role === 'admin' && activeView === 'report') {
+                setActiveView('pos');
+            }
         }
     }, [activeView, currentUser]);
 
@@ -365,7 +368,7 @@ function App() {
                     )}
 
                     {/* View: Analytics & Omset (Admin & Owner) */}
-                    {activeView === 'report' && canAccessManagement && (
+                    {activeView === 'report' && currentUser.role === 'owner' && (
                         <ReportView 
                             orders={orders} 
                             orderItems={orderItems} 

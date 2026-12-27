@@ -38,18 +38,18 @@ function OwnerDashboardView({ orders = [], orderItems = [], menuItems = [], expe
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <section className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
+                    <section className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 flex flex-col h-full">
                         <h3 className="text-lg font-extrabold text-[#4A3728]">Laporan dari Kasir</h3>
                         <p className="text-sm text-gray-500 mt-1">Ringkasan transaksi dan omset yang masuk dari POS kasir.</p>
                         <button
                             onClick={() => onNavigate('report')}
-                            className="mt-5 px-5 py-3 rounded-2xl bg-[#4A3728] text-white font-bold hover:opacity-90"
+                            className="mt-auto pt-5"><span className="inline-block px-5 py-3 rounded-2xl bg-[#4A3728] text-white font-bold hover:opacity-90"
                         >
                             Lihat Analisis & Omset
-                        </button>
+                        </span></button>
                     </section>
 
-                    <section className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
+                    <section className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 flex flex-col h-full">
                         <h3 className="text-lg font-extrabold text-[#4A3728]">Pengawasan Admin</h3>
                         <p className="text-sm text-gray-500 mt-1">
                             Pantau pengelolaan menu, inventori, bahan, dan pengguna yang dilakukan admin.
@@ -59,10 +59,10 @@ function OwnerDashboardView({ orders = [], orderItems = [], menuItems = [], expe
                         </p>
                         <button
                             onClick={() => onNavigate('users')}
-                            className="mt-5 px-5 py-3 rounded-2xl bg-purple-600 text-white font-bold hover:opacity-90"
+                            className="mt-auto pt-5"><span className="inline-block px-5 py-3 rounded-2xl bg-purple-600 text-white font-bold hover:opacity-90"
                         >
                             Awasi Pengguna
-                        </button>
+                        </span></button>
                     </section>
                 </div>
             </div>

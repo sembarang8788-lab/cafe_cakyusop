@@ -20,13 +20,14 @@ function PosView({ menuItems, onCheckout, onDeleteMenu, currentUser }) {
     const categoryLabels = {
         all: '📂 Semua Item',
         makanan: '🍔 Makanan',
-        minuman: '☕ Minuman',
-        bahan_baku: '🌾 Bahan Baku',
-        alat: '⚙️ Alat & Mesin'
+        minuman: '☕ Minuman'
     };
 
     // Hanya tampilkan barang yang aktif (tidak dinonaktifkan) di POS
-    const activeMenuItems = menuItems.filter(item => item.is_active !== false);
+    // Kasir hanya menjual makanan/minuman; bahan baku dan alat dikelola admin di inventori
+    const activeMenuItems = menuItems.filter(item =>
+        item.is_active !== false && !['bahan_baku', 'alat'].includes(item.category)
+    );
 
     const categories = ['all', ...new Set(activeMenuItems.map(item => item.category || 'makanan'))];
 

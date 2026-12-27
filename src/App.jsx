@@ -4,6 +4,7 @@ import Sidebar from './components/Sidebar';
 import PosView from './components/PosView';
 import InventoryView from './components/InventoryView';
 import ReportView from './components/ReportView';
+import OwnerDashboardView from './components/OwnerDashboardView';
 import UserManagementView from './components/UserManagementView';
 import AddMenuModal from './components/AddMenuModal';
 import EditMenuModal from './components/EditMenuModal';
@@ -34,7 +35,7 @@ function App() {
     const handleLogin = (user) => {
         setCurrentUser(user);
         localStorage.setItem('cak_yusop_user', JSON.stringify(user));
-        setActiveView('pos');
+        setActiveView(user.role === 'owner' ? 'owner-dashboard' : 'pos');
     };
 
     // Logout handler
@@ -57,14 +58,18 @@ function App() {
         }
     }, [currentUser]);
 
-    // Role protection: Kasir only allowed to access 'pos'
+    // Role protection: kasir hanya POS; owner mengawasi dan menerima laporan
     useEffect(() => {
         if (currentUser) {
             const role = currentUser.role;
             const isKasir = role === 'kasir' || role === 'user';
+            const ownerViews = ['owner-dashboard', 'report', 'users'];
 
             if (isKasir && activeView !== 'pos') {
                 setActiveView('pos');
+            }
+            if (role === 'owner' && !ownerViews.includes(activeView)) {
+                setActiveView('owner-dashboard');
             }
         }
     }, [activeView, currentUser]);
@@ -327,8 +332,19 @@ function App() {
                 </header>
 
                 <div className="flex-1 overflow-hidden relative flex flex-col">
-                    {/* View: POS (Akses semua role) */}
-                    {activeView === 'pos' && (
+                    {/* View: Owner mengawasi admin dan menerima laporan kasir/admin */}
+                    {activeView === 'owner-dashboard' && currentUser.role === 'owner' && (
+                        <OwnerDashboardView
+                            orders={orders}
+                            orderItems={orderItems}
+                            menuItems={menuItems}
+                            expenses={expenses}
+                            onNavigate={setActiveView}
+                        />
+                    )}
+
+                    {/* View: POS (kasir/admin; owner tidak mengerjakan transaksi) */}
+                    {activeView === 'pos' && currentUser.role !== 'owner' && (
                         <PosView 
                             menuItems={menuItems} 
                             onCheckout={handleCheckout} 
@@ -338,7 +354,7 @@ function App() {
                     )}
 
                     {/* View: Inventori (Hanya Admin & Owner, Kasir tidak bisa) */}
-                    {activeView === 'inventory' && canAccessManagement && (
+                    {activeView === 'inventory' && currentUser.role === 'admin' && (
                         <InventoryView
                             menuItems={menuItems}
                             onDelete={handleDeleteMenu}

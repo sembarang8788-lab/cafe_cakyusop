@@ -5,6 +5,17 @@ function Sidebar({ activeView, onNavigate, userRole, userLabel, username, onLogo
 
     const allLinks = [
         {
+            id: 'owner-dashboard',
+            label: 'Pengawasan & Laporan',
+            icon: (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
+                        d="M9 17v-6m4 6V7m4 10v-3M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+            ),
+            roles: ['owner'] // Owner mengawasi admin dan menerima laporan kasir/admin
+        },
+        {
             id: 'pos',
             label: 'Point of Sale',
             icon: (
@@ -13,7 +24,7 @@ function Sidebar({ activeView, onNavigate, userRole, userLabel, username, onLogo
                         d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
             ),
-            roles: ['owner', 'admin', 'kasir', 'user']
+            roles: ['admin', 'kasir', 'user'] // POS dikerjakan kasir/admin, bukan owner
         },
         {
             id: 'inventory',
@@ -24,11 +35,11 @@ function Sidebar({ activeView, onNavigate, userRole, userLabel, username, onLogo
                         d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 11m8 4V4.5" />
                 </svg>
             ),
-            roles: ['owner', 'admin'] // Kasir TIDAK BISA AKSES INVENTORI
+            roles: ['admin'] // Inventori dikelola admin dan dilaporkan ke owner
         },
         {
             id: 'report',
-            label: 'Analytics & Omset',
+            label: isOwner ? 'Analisis & Laporan' : 'Analytics & Omset',
             icon: (
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
@@ -39,7 +50,7 @@ function Sidebar({ activeView, onNavigate, userRole, userLabel, username, onLogo
         },
         {
             id: 'users',
-            label: isOwner ? 'Kelola Pengguna' : 'Kelola Kasir',
+            label: isOwner ? 'Pengawasan Pengguna' : 'Kelola Kasir',
             icon: (
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"

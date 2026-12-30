@@ -16,3 +16,7 @@ dist/
 # OS
 .DS_Store
 Thumbs.db
+
+# Catatan proses server lokal
+server.log
+server.pid

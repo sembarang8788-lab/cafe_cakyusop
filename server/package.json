@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "@supabase/supabase-js": "^2.99.2",
+    "bcryptjs": "^3.0.2",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "description": "Modul backend autentikasi Cafe Cak Yusop (Peran B): register, login, JWT, dan RBAC.",
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "cafe-cak-yusop-server",
+  "private": true,
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "lint": "node scripts/lint.mjs",
+    "start": "node src/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
